@@ -90,6 +90,8 @@ export default async function handler(request, response) {
   const reference = Array.from({ length: 7 }, () =>
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[Math.floor(Math.random() * 36)]
   ).join("");
+  const deliveryController = new AbortController();
+  const deliveryTimeout = setTimeout(() => deliveryController.abort(), 10000);
 
   try {
     const formSubmitResponse = await fetch(`https://formsubmit.co/ajax/${recipient}`, {
@@ -98,6 +100,7 @@ export default async function handler(request, response) {
         "Content-Type": "application/json",
         Accept: "application/json"
       },
+      signal: deliveryController.signal,
       body: JSON.stringify({
         "Reference": `#${reference}`,
         "Full name": fullName,
@@ -126,5 +129,7 @@ export default async function handler(request, response) {
       success: false,
       error: "The form could not be sent right now. Please try again or email us directly."
     });
+  } finally {
+    clearTimeout(deliveryTimeout);
   }
 }

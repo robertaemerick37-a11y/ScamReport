@@ -245,12 +245,18 @@ document.addEventListener('DOMContentLoaded', function () {
         _captcha: "false"
       };
 
+      var requestController = new AbortController();
+      var requestTimeout = window.setTimeout(function () {
+        requestController.abort();
+      }, 20000);
+
       fetch("/api/inquiry", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Accept": "application/json"
         },
+        signal: requestController.signal,
         body: JSON.stringify(payload)
       })
         .then(function (response) {
@@ -278,11 +284,14 @@ document.addEventListener('DOMContentLoaded', function () {
           console.error("Inquiry submission error:", error);
           var formStatus = document.getElementById("formStatus");
           if (formStatus) {
-            formStatus.textContent = error.message || "The form could not be sent. Please try again or email contact@caldermont.org.";
+            formStatus.textContent = error.name === "AbortError"
+              ? "The request timed out. Please try again or email contact@caldermont.org."
+              : (error.message || "The form could not be sent. Please try again or email contact@caldermont.org.");
             formStatus.style.display = "block";
           }
         })
         .finally(function () {
+          window.clearTimeout(requestTimeout);
           if (submitBtn) {
             submitBtn.textContent = originalBtnText;
             submitBtn.disabled = false;
