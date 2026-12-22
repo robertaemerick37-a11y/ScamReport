@@ -6,13 +6,13 @@ A responsive static landing page and inquiry form for asset recovery and scam re
 
 - **Smooth Scroll Navigation:** Dynamic navigation and section scrolling.
 - **Interactive FAQ:** Custom JS accordion for support-related questions.
-- **Custom Inquiry Form Flow:** Native form submission to FormSubmit.co while preserving the current site layout and success card UX.
+- **Custom Inquiry Form Flow:** Server-side form validation, rate limiting, and email delivery while preserving the current site layout and success card UX.
 - **Responsive Testimonial Slider:** Dynamic carousel layout with autoplay.
 
 ## Tech Stack
 
 - **Frontend:** HTML5, CSS3, JavaScript (ES6)
-- **Form Delivery:** FormSubmit.co
+- **Form Delivery:** Resend API
 - **Deployment & Hosting:** Vercel, Namecheap DNS
 
 ## Getting Started Locally
@@ -32,9 +32,9 @@ http://localhost:8000
 
 ## Form Setup
 
-The contact form submits to a Vercel serverless endpoint at `/api/inquiry`. The endpoint validates required fields, applies a 10-minute per-IP submission limit, rejects honeypot submissions, and then forwards accepted inquiries to FormSubmit.
+The contact form submits to a Vercel serverless endpoint at `/api/inquiry`. The endpoint validates required fields, applies a 10-minute per-IP submission limit, rejects honeypot submissions, and sends accepted inquiries to `contact@caldermont.org` through Resend.
 
-Set `FORMSUBMIT_EMAIL` in Vercel Environment Variables to the delivery inbox. If unset, the endpoint uses `contact@caldermont.org`.
+Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Vercel Environment Variables. Verify the sender domain with Resend and use a sender address on that verified domain. The recipient is fixed to `contact@caldermont.org`.
 
 ## Security Configuration
 

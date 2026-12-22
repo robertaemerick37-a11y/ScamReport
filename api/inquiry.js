@@ -86,45 +86,72 @@ export default async function handler(request, response) {
     });
   }
 
-  const recipient = process.env.FORMSUBMIT_EMAIL || "contact@caldermont.org";
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !from) {
+    console.error("Email delivery is not configured: set RESEND_API_KEY and RESEND_FROM_EMAIL.");
+    return response.status(503).json({
+      success: false,
+      error: "Email delivery is not configured yet. Please try again later or email contact@caldermont.org."
+    });
+  }
+
   const reference = Array.from({ length: 7 }, () =>
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[Math.floor(Math.random() * 36)]
   ).join("");
   const deliveryController = new AbortController();
   const deliveryTimeout = setTimeout(() => deliveryController.abort(), 10000);
+  const countryName = formatEnum(country, countryLabels, country);
+  const lossAmount = formatEnum(estimatedLoss, lossLabels, "Not provided");
+  const fields = [
+    ["Reference", `#${reference}`],
+    ["Full name", fullName],
+    ["Email address", emailAddress],
+    ["Phone number", phoneNumber],
+    ["Company / Platform", platformName],
+    ["Country of residence", countryName],
+    ["Estimated loss", lossAmount],
+    ["Urgency", urgencyLabel],
+    ["Case details", caseDetails]
+  ];
+  const text = fields.map(([label, value]) => `${label}:\n${value}`).join("\n\n");
+  const html = `<table role="presentation" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-family:Arial,sans-serif;">${fields
+    .map(
+      ([label, value]) =>
+        `<tr><th align="left" valign="top" style="border:1px solid #ddd;">${escapeHtml(label)}</th><td style="border:1px solid #ddd;white-space:pre-wrap;">${escapeHtml(value)}</td></tr>`
+    )
+    .join("")}</table>`;
 
   try {
-    const formSubmitResponse = await fetch(`https://formsubmit.co/ajax/${recipient}`, {
+    const deliveryResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Accept: "application/json"
+        Authorization: `Bearer ${apiKey}`
       },
       signal: deliveryController.signal,
       body: JSON.stringify({
-        "Reference": `#${reference}`,
-        "Full name": fullName,
-        "Email address": emailAddress,
-        "Phone number": phoneNumber,
-        "Company / Platform": platformName,
-        "Country of residence": formatEnum(country, countryLabels, country),
-        "Estimated loss": formatEnum(estimatedLoss, lossLabels, "Not provided"),
-        "Urgency": urgencyLabel,
-        "Case details": caseDetails,
-        _subject: `New Caldermont inquiry ${reference}`,
-        _replyto: emailAddress,
-        _template: "table",
-        _captcha: "false"
+        from,
+        to: ["contact@caldermont.org"],
+        reply_to: emailAddress,
+        subject: `New Caldermont inquiry #${reference}`,
+        text,
+        html
       })
     });
 
-    if (!formSubmitResponse.ok) {
-      throw new Error(`Form delivery failed with status ${formSubmitResponse.status}`);
+    const deliveryResult = await deliveryResponse.json();
+    if (!deliveryResponse.ok || !deliveryResult.id) {
+      console.error("Resend rejected inquiry delivery:", deliveryResponse.status, deliveryResult.name || "unknown error");
+      return response.status(502).json({
+        success: false,
+        error: "We couldn't send your inquiry. Please try again or email contact@caldermont.org."
+      });
     }
 
     return response.status(200).json({ success: true, reference: `#${reference}` });
   } catch (error) {
-    console.error("Inquiry delivery failed:", error.message);
+    console.error("Resend inquiry delivery failed:", error.name);
     return response.status(502).json({
       success: false,
       error: "The form could not be sent right now. Please try again or email us directly."
@@ -132,4 +159,17 @@ export default async function handler(request, response) {
   } finally {
     clearTimeout(deliveryTimeout);
   }
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+    return entities[character];
+  });
 }
