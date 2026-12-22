@@ -12,6 +12,10 @@ function clean(value, maxLength) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
+function formatEnum(value, labels, fallback) {
+  return labels[value] || fallback || value;
+}
+
 function isAllowedNow(ip) {
   const now = Date.now();
   const entries = (recentRequests.get(ip) || []).filter((time) => now - time < WINDOW_MS);
@@ -51,6 +55,22 @@ export default async function handler(request, response) {
   const estimatedLoss = clean(body.estimatedLoss, 40);
   const urgency = clean(body.urgency, 20);
   const caseDetails = clean(body.caseDetails, 4000);
+  const countryLabels = {
+    US: "United States",
+    GB: "United Kingdom",
+    CA: "Canada",
+    AU: "Australia",
+    NZ: "New Zealand",
+    IE: "Ireland",
+    ZA: "South Africa"
+  };
+  const lossLabels = {
+    "under-10k": "Under $10,000",
+    "10k-50k": "$10,000 - $50,000",
+    "50k-250k": "$50,000 - $250,000",
+    "250k-plus": "$250,000+"
+  };
+  const urgencyLabel = urgency === "urgent" ? "Urgent" : "Normal";
 
   if (
     fullName.length < 2 ||
@@ -66,7 +86,7 @@ export default async function handler(request, response) {
     });
   }
 
-  const recipient = process.env.FORMSUBMIT_EMAIL || "Williampembroke@proton.me";
+  const recipient = process.env.FORMSUBMIT_EMAIL || "contact@caldermont.org";
   const reference = Array.from({ length: 7 }, () =>
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[Math.floor(Math.random() * 36)]
   ).join("");
@@ -79,15 +99,18 @@ export default async function handler(request, response) {
         Accept: "application/json"
       },
       body: JSON.stringify({
-        fullName,
-        emailAddress,
-        phoneNumber,
-        platformName,
-        country,
-        estimatedLoss,
-        urgency,
-        caseDetails,
-        _subject: "New Caldermont inquiry",
+        "Reference": `#${reference}`,
+        "Full name": fullName,
+        "Email address": emailAddress,
+        "Phone number": phoneNumber,
+        "Company / Platform": platformName,
+        "Country of residence": formatEnum(country, countryLabels, country),
+        "Estimated loss": formatEnum(estimatedLoss, lossLabels, "Not provided"),
+        "Urgency": urgencyLabel,
+        "Case details": caseDetails,
+        _subject: `New Caldermont inquiry ${reference}`,
+        _replyto: emailAddress,
+        _template: "table",
         _captcha: "false"
       })
     });

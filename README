@@ -34,7 +34,7 @@ http://localhost:8000
 
 The contact form submits to a Vercel serverless endpoint at `/api/inquiry`. The endpoint validates required fields, applies a 10-minute per-IP submission limit, rejects honeypot submissions, and then forwards accepted inquiries to FormSubmit.
 
-Set `FORMSUBMIT_EMAIL` in Vercel Environment Variables to the delivery inbox. If unset, the endpoint uses the existing configured fallback.
+Set `FORMSUBMIT_EMAIL` in Vercel Environment Variables to the delivery inbox. If unset, the endpoint uses `contact@caldermont.org`.
 
 ## Security Configuration
 

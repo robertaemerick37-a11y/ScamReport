@@ -228,6 +228,9 @@ document.addEventListener('DOMContentLoaded', function () {
         submitBtn.disabled = true;
       }
 
+      var formStatus = document.getElementById("formStatus");
+      if (formStatus) formStatus.style.display = "none";
+
       var payload = {
         website_hp: document.getElementById("website_hp")?.value || "",
         fullName: fullName ? fullName.value : "",
@@ -273,7 +276,11 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .catch(function (error) {
           console.error("Inquiry submission error:", error);
-          alert(error.message || "The form could not be sent right now. Please try again or email us directly at contact@caldermont.org.");
+          var formStatus = document.getElementById("formStatus");
+          if (formStatus) {
+            formStatus.textContent = error.message || "The form could not be sent. Please try again or email contact@caldermont.org.";
+            formStatus.style.display = "block";
+          }
         })
         .finally(function () {
           if (submitBtn) {
