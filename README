@@ -32,12 +32,15 @@ http://localhost:8000
 
 ## Form Setup
 
-The contact form sends submissions to the configured FormSubmit endpoint for the designated Proton Mail inbox. The page preserves its existing placeholders and visual structure while submitting through the native form POST flow.
+The contact form submits to a Vercel serverless endpoint at `/api/inquiry`. The endpoint validates required fields, applies a 10-minute per-IP submission limit, rejects honeypot submissions, and then forwards accepted inquiries to FormSubmit.
+
+Set `FORMSUBMIT_EMAIL` in Vercel Environment Variables to the delivery inbox. If unset, the endpoint uses the existing configured fallback.
 
 ## Security Configuration
 
 - Enforces HTTP security headers via `vercel.json` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
-- Includes a basic honeypot field to reduce spam submissions.
+- Includes a honeypot field and server-side validation/rate limiting.
+- Do not guarantee recovery or repayment in public marketing copy.
 
 ## License
 

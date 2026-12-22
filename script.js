@@ -64,12 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
       // Calculate current value based on time progress
       var currentValue = Math.min(Math.floor((progress / speed) * target), target);
       
-      // Append '+' symbol for the Projects Completed stat (target 670)
-      if (target === 670) {
-        counter.innerText = currentValue + '+';
-      } else {
-        counter.innerText = currentValue;
-      }
+      counter.innerText = currentValue;
 
       if (progress < speed) {
         requestAnimationFrame(updateCount);
@@ -189,25 +184,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ==========================================
-  // FormSubmit.co Form Integration
+  // Validated Server-Side Inquiry Submission
   // ==========================================
-  var FORMSUBMIT_EMAIL = "Williampembroke@proton.me";
 
   var recoveryForm = document.getElementById("recoveryForm");
   var successCard = document.getElementById("successCard");
   var formTitleTag = document.getElementById("formTitleTag");
   var referenceCode = document.getElementById("referenceCode");
   var resetFormBtn = document.getElementById("resetFormBtn");
-
-  // Utility function to generate a random reference ID like #MRTTO19R
-  function generateReferenceID() {
-    var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    var result = "";
-    for (var i = 0; i < 7; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return "#" + result;
-  }
 
   if (recoveryForm && successCard) {
     recoveryForm.addEventListener("submit", function (event) {
@@ -245,6 +229,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       var payload = {
+        website_hp: document.getElementById("website_hp")?.value || "",
         fullName: fullName ? fullName.value : "",
         emailAddress: emailAddress ? emailAddress.value : "",
         phoneNumber: phoneNumber ? phoneNumber.value : "",
@@ -257,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function () {
         _captcha: "false"
       };
 
-      fetch("https://formsubmit.co/ajax/" + FORMSUBMIT_EMAIL, {
+      fetch("/api/inquiry", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -266,14 +251,19 @@ document.addEventListener('DOMContentLoaded', function () {
         body: JSON.stringify(payload)
       })
         .then(function (response) {
-          if (!response.ok) {
-            throw new Error("FormSubmit request failed with status " + response.status);
-          }
-          return response.json();
+          return response.json().then(function (data) {
+            if (!response.ok) {
+              throw new Error(data.error || "Submission failed with status " + response.status);
+            }
+            return data;
+          });
         })
-        .then(function () {
+        .then(function (data) {
+          if (!data || data.success !== true) {
+            throw new Error(data && data.error ? data.error : "Submission was not accepted.");
+          }
           if (referenceCode) {
-            referenceCode.textContent = "Reference: " + generateReferenceID();
+            referenceCode.textContent = "Reference: " + data.reference;
           }
 
           recoveryForm.style.display = "none";
@@ -282,8 +272,8 @@ document.addEventListener('DOMContentLoaded', function () {
           recoveryForm.reset();
         })
         .catch(function (error) {
-          console.error("FormSubmit Submission Error:", error);
-          alert("The form could not be sent right now. Please try again or email us directly at Williampembroke@proton.me.");
+          console.error("Inquiry submission error:", error);
+          alert(error.message || "The form could not be sent right now. Please try again or email us directly at contact@caldermont.org.");
         })
         .finally(function () {
           if (submitBtn) {
