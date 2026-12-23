@@ -1605,6 +1605,104 @@ a.secondary-button:hover {
   padding: 80px 24px 40px 24px;
 }
 
+.reporting-guide {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 64px 24px 80px;
+}
+
+.reporting-guide-hero .hero-pretitle {
+  margin-bottom: 12px;
+}
+
+.reporting-guide-intro {
+  max-width: 780px;
+  margin: 0 auto 48px;
+  font-size: 1.15rem;
+}
+
+.reporting-guide .section-label {
+  margin-bottom: 12px;
+}
+
+.reporting-guide-section {
+  margin: 0 auto 48px;
+}
+
+.reporting-guide-section h2,
+.reporting-guide-warning h2 {
+  margin-bottom: 16px;
+  color: #111827;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.25;
+}
+
+.reporting-guide-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.reporting-guide-card {
+  padding: 24px;
+  border: 1px solid #dbe3ec;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.reporting-guide-card h3 {
+  margin-bottom: 8px;
+  color: #111827;
+  font-size: 1.1rem;
+}
+
+.reporting-guide-card p,
+.reporting-guide-section p,
+.reporting-guide-warning p {
+  line-height: 1.75;
+}
+
+.reporting-guide-list {
+  padding-left: 1.5rem;
+}
+
+.reporting-guide-list li {
+  padding-left: 0.35rem;
+  margin-bottom: 12px;
+  line-height: 1.7;
+}
+
+.reporting-guide a {
+  color: #1457a6;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reporting-guide-warning {
+  margin-top: 32px;
+  padding: 24px;
+  border-radius: 12px;
+}
+
+.reporting-guide-warning {
+  border: 1px solid #f0d48a;
+  background: #fff9e8;
+}
+
+@media (max-width: 640px) {
+  .reporting-guide-hero {
+    padding-top: 210px;
+  }
+
+  .reporting-guide {
+    padding: 44px 18px 56px;
+  }
+
+  .reporting-guide-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
 .footer-inner {
   max-width: 1200px;
   margin: 0 auto;

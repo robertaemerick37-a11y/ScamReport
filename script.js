@@ -1,21 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-  // ==========================================
-  // File a Complaint Smooth Scroll Action
-  // ==========================================
-  var button = document.getElementById('complaintButton');
-  if (button) {
-    button.addEventListener('click', function (e) {
-      e.preventDefault(); // Prevents default link/button jumps
-      
-      // Target the contact section element
-      var contactSection = document.querySelector('.contact-section') || document.getElementById('contactSection');
-      
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-  }
-
   // Hamburger menu toggle
   var hamburgerBtn = document.getElementById('hamburgerBtn');
   var mainNav = document.getElementById('mainNav');
@@ -25,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
       hamburgerBtn.classList.toggle('active');
       mainNav.classList.toggle('active');
       document.body.classList.toggle('menu-open');
+      hamburgerBtn.setAttribute('aria-expanded', hamburgerBtn.classList.contains('active') ? 'true' : 'false');
     });
 
     // Close menu when a link is clicked
@@ -34,6 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
         hamburgerBtn.classList.remove('active');
         mainNav.classList.remove('active');
         document.body.classList.remove('menu-open');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
       });
     });
 
@@ -43,6 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
         hamburgerBtn.classList.remove('active');
         mainNav.classList.remove('active');
         document.body.classList.remove('menu-open');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
       }
     });
   }
