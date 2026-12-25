@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // ==========================================
-  // Testimonials Slider Logic (8 Cards Shift + 6s Autoplay)
+  // Reporting Tips Slider Logic (8 Cards Shift + 6s Autoplay)
   // ==========================================
   var track = document.getElementById('testimonialTrack');
   var dots = document.querySelectorAll('#carouselDots .dot');
@@ -173,14 +173,13 @@ document.addEventListener('DOMContentLoaded', function () {
   // Validated Server-Side Inquiry Submission
   // ==========================================
 
-  var recoveryForm = document.getElementById("recoveryForm");
+  var contactForm = document.getElementById("contactForm");
   var successCard = document.getElementById("successCard");
   var formTitleTag = document.getElementById("formTitleTag");
-  var referenceCode = document.getElementById("referenceCode");
   var resetFormBtn = document.getElementById("resetFormBtn");
 
-  if (recoveryForm && successCard) {
-    recoveryForm.addEventListener("submit", function (event) {
+  if (contactForm && successCard) {
+    contactForm.addEventListener("submit", function (event) {
       event.preventDefault();
 
       var honeypot = document.getElementById("website_hp");
@@ -189,25 +188,15 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      var fullName = document.getElementById("fullName");
       var emailAddress = document.getElementById("emailAddress");
-      var phoneNumber = document.getElementById("phoneNumber");
-      var platformName = document.getElementById("platformName");
-      var country = document.getElementById("country");
-      var estimatedLoss = document.getElementById("estimatedLoss");
-      var urgency = document.querySelector('input[name="urgency"]:checked');
-      var caseDetails = document.getElementById("caseDetails");
+      var message = document.getElementById("message");
+      var officialReportNotice = document.getElementById("officialReportNotice");
 
-      if (fullName) fullName.value = fullName.value.trim();
       if (emailAddress) emailAddress.value = emailAddress.value.trim();
-      if (phoneNumber) phoneNumber.value = phoneNumber.value.trim();
-      if (platformName) platformName.value = platformName.value.trim();
-      if (country) country.value = country.value.trim();
-      if (estimatedLoss) estimatedLoss.value = estimatedLoss.value.trim();
-      if (caseDetails) caseDetails.value = caseDetails.value.trim();
+      if (message) message.value = message.value.trim();
 
-      var submitBtn = recoveryForm.querySelector('button[type="submit"]');
-      var originalBtnText = submitBtn ? submitBtn.textContent : "SUBMIT CASE INQUIRY";
+      var submitBtn = contactForm.querySelector('button[type="submit"]');
+      var originalBtnText = submitBtn ? submitBtn.textContent : "SEND WEBSITE MESSAGE";
 
       if (submitBtn) {
         submitBtn.textContent = "SENDING...";
@@ -219,16 +208,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var payload = {
         website_hp: document.getElementById("website_hp")?.value || "",
-        fullName: fullName ? fullName.value : "",
         emailAddress: emailAddress ? emailAddress.value : "",
-        phoneNumber: phoneNumber ? phoneNumber.value : "",
-        platformName: platformName ? platformName.value : "",
-        country: country ? country.value : "",
-        estimatedLoss: estimatedLoss ? estimatedLoss.value : "",
-        urgency: urgency ? urgency.value : "normal",
-        caseDetails: caseDetails ? caseDetails.value : "",
-        _subject: "New Caldermont inquiry",
-        _captcha: "false"
+        message: message ? message.value : "",
+        officialReportNotice: officialReportNotice ? officialReportNotice.checked : false
       };
 
       var requestController = new AbortController();
@@ -236,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
         requestController.abort();
       }, 20000);
 
-      fetch("/api/inquiry", {
+      fetch("/api/contact-message", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -257,14 +239,11 @@ document.addEventListener('DOMContentLoaded', function () {
           if (!data || data.success !== true) {
             throw new Error(data && data.error ? data.error : "Submission was not accepted.");
           }
-          if (referenceCode) {
-            referenceCode.textContent = "Reference: " + data.reference;
-          }
 
-          recoveryForm.style.display = "none";
+          contactForm.style.display = "none";
           if (formTitleTag) formTitleTag.style.display = "none";
           successCard.style.display = "block";
-          recoveryForm.reset();
+          contactForm.reset();
         })
         .catch(function (error) {
           console.error("Inquiry submission error:", error);
@@ -288,7 +267,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (resetFormBtn) {
       resetFormBtn.addEventListener("click", function () {
         successCard.style.display = "none";
-        recoveryForm.style.display = "block";
+        contactForm.style.display = "block";
         if (formTitleTag) formTitleTag.style.display = "inline-block";
       });
     }

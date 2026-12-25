@@ -1,12 +1,12 @@
 # Caldermont
 
-A responsive static landing page and inquiry form for asset recovery and scam reporting support, built with HTML, CSS, and vanilla JavaScript.
+A responsive static website with independent scam-reporting information and a limited website feedback form, built with HTML, CSS, and vanilla JavaScript.
 
 ## Features
 
 - **Smooth Scroll Navigation:** Dynamic navigation and section scrolling.
 - **Interactive FAQ:** Custom JS accordion for support-related questions.
-- **Custom Inquiry Form Flow:** Server-side form validation, rate limiting, and email delivery while preserving the current site layout and success card UX.
+- **Website Feedback Form:** Server-side validation and rate-limited email delivery for general website questions only.
 - **Responsive Testimonial Slider:** Dynamic carousel layout with autoplay.
 
 ## Tech Stack
@@ -32,7 +32,7 @@ http://localhost:8000
 
 ## Form Setup
 
-The contact form submits to a Vercel serverless endpoint at `/api/inquiry`. The endpoint validates required fields, applies a 10-minute per-IP submission limit, rejects honeypot submissions, and sends accepted inquiries to `contact@caldermont.org` through Resend.
+The contact form submits an email address and short website question to `/api/contact-message`. It does not accept scam reports or request phone numbers, country, platform names, loss amounts, or case details. The Vercel serverless endpoint applies required-field validation, an in-memory per-IP submission limit, and a honeypot check before sending the message to `contact@caldermont.org` through Resend.
 
 Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Vercel Environment Variables. Verify the sender domain with Resend and use a sender address on that verified domain. The recipient is fixed to `contact@caldermont.org`.
 
@@ -40,6 +40,7 @@ Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Vercel Environment Variabl
 
 - Enforces HTTP security headers via `vercel.json` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`).
 - Includes a honeypot field and server-side validation/rate limiting.
+- Do not use the contact form to submit reports or sensitive personal or financial information.
 - Do not guarantee recovery or repayment in public marketing copy.
 
 ## License
